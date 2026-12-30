@@ -32,7 +32,11 @@ export default function DashboardPage() {
     finally { setLoading(false); }
   }, []);
 
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => {
+    let active = true;
+    void Promise.resolve().then(() => { if (active) return load(); });
+    return () => { active = false; };
+  }, [load]);
   const connected = useRealtime((ev) => {
     if (ev.topic?.startsWith("requests.") || ev.topic?.startsWith("approvals.")) load();
   });

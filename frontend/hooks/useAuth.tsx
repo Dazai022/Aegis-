@@ -10,9 +10,26 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   useEffect(() => {
-    const t = localStorage.getItem("aegis_token");
-    if (t) { setToken(t); api.me().then(setUser).catch(() => setUser(null)).finally(() => setLoading(false)); }
-    else setLoading(false);
+    let active = true;
+    void Promise.resolve().then(async () => {
+      try {
+        const t = localStorage.getItem("aegis_token");
+        if (t) {
+          setToken(t);
+          const me = await api.me();
+          if (active) setUser(me);
+        }
+      } catch {
+        if (active) {
+          localStorage.removeItem("aegis_token");
+          setToken(null);
+          setUser(null);
+        }
+      } finally {
+        if (active) setLoading(false);
+      }
+    });
+    return () => { active = false; };
   }, []);
   const login = async (email: string, password: string) => {
     const { access_token } = await api.login(email, password);
