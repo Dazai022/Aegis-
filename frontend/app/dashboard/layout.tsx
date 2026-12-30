@@ -18,7 +18,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   const { user, loading, logout } = useAuth();
   const router = useRouter();
   const pathname = usePathname();
-  useEffect(() => { if (!loading && !user) router.push("/login"); }, [user, loading]);
+  useEffect(() => { if (!loading && !user) router.push("/login"); }, [user, loading, router]);
   if (loading) return <div className="flex h-screen items-center justify-center text-slate-400">Loading...</div>;
   if (!user) return null;
   return (
